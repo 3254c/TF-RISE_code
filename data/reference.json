@@ -1,0 +1,21 @@
+{
+  "axes_sha256": "35709de0f17569b14b5b1957dc32f856959729e85c4b22ec49ee23a9ff99054d",
+  "partition_sha256": "223c028ec1a851060c1dcbf1c31597e07f9d340dbe0c4c342b99a2091c51a5a1",
+  "condition": "real",
+  "seed": 0,
+  "fit_count": 100,
+  "eligible_models_per_pair": 4,
+  "n_tf": 510,
+  "n_genes": 6531,
+  "encoder": "esmc_6b",
+  "dna_encoder": "alphagenome",
+  "format": "tfrise.unknown-pair-real-reference.v1",
+  "manifest_sha256": "3d3f85fe8e2e63d35e5d37e800d53b45df62ccd7a127171cab2e4116f834a28b",
+  "source_completion_sha256": "cb679cf267b7c6e9231bb408dd5a494cdb38c3a3461223ceae566c2b4f240ffe",
+  "source_input_contract_sha256": "83195b67bb6bd01990ecf371b1cda122c255bc384e0622ff8604f5c7de47dd4f",
+  "total": {
+    "path": "reference/test.npy",
+    "sha256": "7e1cf74616ba7202298148bb0bb183a2ddcbac12a7481982d1c1c930ec46be5e",
+    "bytes": 13323368
+  }
+}

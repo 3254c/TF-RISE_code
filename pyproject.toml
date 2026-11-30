@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tfrise"
+version = "0.1.0.dev1"
+description = "TF-RISE shared training, prediction and sequence attribution calculations"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["torch==2.12.0", "numpy==2.4.6", "scipy==1.17.1", "pandas==2.3.3"]
+
+[project.optional-dependencies]
+legacy-data = ["anndata==0.12.16", "h5py==3.16.0"]
+dna-contraction = ["threadpoolctl==3.6.0"]
+test = ["pytest==9.1.1"]
+tutorial = ["matplotlib==3.10.9", "notebook>=7"]
+
+[project.scripts]
+tfrise = "tfrise.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["tfrise", "tfrise.*"]
+
+[tool.setuptools]
+include-package-data = false

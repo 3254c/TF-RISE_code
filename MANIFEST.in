@@ -1,0 +1,5 @@
+include LICENSE
+include experiment1_seed0.ipynb
+include docs/attribution_usage.md
+recursive-include data *.json *.npy *.tsv
+recursive-include tests *.py *.npz
