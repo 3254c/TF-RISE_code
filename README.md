@@ -1,6 +1,6 @@
 # TF-RISE
 
-This repository accompanies *Paired protein and regulatory DNA sequences predict TF perturbation responses shared across cellular contexts*.
+This repository accompanies [*Paired protein and regulatory DNA sequences predict TF perturbation responses shared across cellular contexts*](https://www.biorxiv.org/content/10.64898/2026.11.29.770097v1).
 
 TF-RISE predicts the shared transcriptional response to CRISPRi perturbation
 from the TF protein sequence and DNA surrounding each gene's transcription
