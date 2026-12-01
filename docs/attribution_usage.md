@@ -6,7 +6,7 @@ annotations. Encoder weights are loaded when an encoder is created.
 
 ## TF, ordinary seed 0
 
-The caller supplies the four eligible i branches in saved assignment order,
+The caller supplies the four eligible `i` branches in saved assignment order,
 the complete physical partner batch and the full protein sequence. A feature
 Jacobian can be reused across partner batches:
 
@@ -46,7 +46,7 @@ uses two CPU threads. Preserve the recorded BLAS/thread environment too.
 `encoder_environment()` checks these versions before loading the encoder.
 The core training environment is separate from this encoder environment.
 
-## R100
+## Cross-seed attribution products
 
 ```python
 from tfrise.tf_scoring import r100_score_maps
@@ -55,28 +55,29 @@ maps = r100_score_maps(z, valid)
 
 `z` is float64 `[100 seeds, physical partners, full residues]`. Each entry
 is the signed attribution at the observed residue, obtained by differentiating
-the mean i output of the four eligible models for that seed and correcting
+the mean `i` output of the four eligible models for that seed and correcting
 the gradients across the 20 amino acids at the position. For each TF–gene pair
-and position, `R100` averages the products of the two attributions in each
-of the 4,950 distinct seed pairs. It retains negative and zero values.
-`signed_mean100` returns the arithmetic mean of the residue attributions.
+and position, the cross-seed attribution score is the mean of the products
+of the two signed attributions over all 4,950 distinct seed pairs.
+`maps["R100"]` contains these scores, including negative and zero values.
+`maps["signed_mean100"]` contains the arithmetic mean of the residue attributions.
 
-Fig. 5a compares R100 in annotated residues with R100 in the rest of the same
-protein. It averages the pair-level AUROCs over all 6,531 genes for each TF.
+Fig. 5a compares these scores between annotated residues and the remaining
+residues of the same protein. It averages the pair-level AUROCs over all 6,531 genes for each TF.
 Fig. 5b groups genes separately for each TF and gene test fold. The ranking
-uses the absolute value of the signed mean i prediction across the 100 seeds.
+uses the absolute value of the signed mean `i` prediction across the 100 seeds.
 For each annotation, the paper averages pair-level AUROCs over genes within
 each quintile, then equally across test folds and finally across TFs.
 
 `compute_seed_maps` calls `iter_seed_heads` and `seed_heads` in 20 blocks of
-five seeds. Each block contains 20 i branches, ordered by assignment then seed.
+five seeds. Each block contains 20 `i` branches, ordered by assignment then seed.
 `five_seed_heads` is a separate helper for the same five-seed head arithmetic
 with descriptive difference records.
 
 ## DNA
 
 `dna_saliency.heads.seed_tss_heads(models, tf_features, tss_feature)` returns
-signed cotangents and i predictions from four eligible i heads. Head preparation
+signed cotangents and `i` predictions from four eligible `i` heads. Head preparation
 uses CPU float32, four threads and the complete TF-group batch.
 Select requested rows after that full-batch forward pass to preserve rounding.
 `all_tf_cotangents` requires the paper's 510 TFs and 100 seeds.

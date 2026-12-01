@@ -61,10 +61,10 @@ reference/test.npy  real-condition total prediction, averaged across four eligib
 All arrays and fixed splits are consumed directly as saved:
 
 - `manifest.json` records the original teacher/feature source contract, the five-group TF partition, and the ordered five-group axes, while `reference.json` logs the training provenance for the frozen seed-0 predictions.
-- During execution, train reads only the train/validation rectangles, predict reads only the sequence features, and evaluate loads the full response matrix only after verifying that all expected predictions are complete.
+- During execution, `train` reads only the train/validation rectangles, `predict` reads only the sequence features, and `evaluate` loads the full response matrix only after verifying that all expected predictions are complete.
 - Wheel installations: Building or installing the Python wheel packages the code only—it does not bundle, download, or generate `./data` or model checkpoints, which must be provided separately. Running predictions requires a compatible seed-0 checkpoint (either supplied externally or trained below), and assembling the full unknown-TF × unknown-gene ensemble requires all 100 fixed splits.
 
-### Data Sources and Terms of Use
+## Data Sources and Terms of Use
 
 To build `data/response.npy` (and the per-line cell counts in `data/tfs.tsv`), we applied Mixscale filtering to seven CRISPRi single-cell datasets, computed the perturbed-minus-control log2(CPM + 1) response within each cellular context, and averaged across contexts with equal weight:
 
@@ -95,7 +95,7 @@ python -m tfrise predict --data ./data \
   --device cuda:0 --output /path/to/predictions/assignment_00_fold_0
 ```
 
-Repeat this across assignments 0–19 and folds 0–4 at seed 0. (If running the optional `tf_shuffle` or `tss_shuffle` control conditions, which draw from the saved role-local donors, keep each condition in its own output tree.) Split-level predictions store b, a, and total across all four train/test TF/gene scopes, preserving the original known-side B/A estimates.
+Repeat this across assignments 0–19 and folds 0–4 at seed 0. (If running the optional `tf_shuffle` or `tss_shuffle` control conditions, which draw from the saved role-local donors, keep each condition in its own output tree.) Split-level predictions store `b`, `a`, and `total` across all four train/test TF/gene scopes, preserving the original known-side `B` and `A` estimates.
 
 Once all 100 splits for a condition have finished, aggregate the ensemble and run evaluation:
 
@@ -109,7 +109,9 @@ python -m tfrise evaluate --data ./data --predictions /path/to/ensemble \
   --output /path/to/evaluation
 ```
 
-aggregate preserves assignment/fold ordering—computing b + a in float32, accumulating in float64, and casting the final ensemble back to float32—while evaluate computes the paper's raw metrics and DC25 scores.
+`aggregate` preserves assignment and fold order. It computes `b + a` in float32, accumulates in float64, and casts the final ensemble back to float32.
+
+`evaluate` reports raw and residual metrics. For the pooled residual Pearson *r* and *R*² in Fig. 2d, it removes average TF and gene effects separately from the observed responses and total predictions within each of the 25 test sets, then calculates the metrics across all held-out pairs.
 
 ## Sequence Attribution
 
@@ -124,11 +126,11 @@ Attribution routines for both protein and DNA encoders live under `src/tfrise`:
 | `dna_saliency.encoder` | Native full-length AlphaGenome forward/VJP passes and signed crops |
 | `dna_saliency.numerics`, `contraction` | Native kernels, ordered contractions, and cross-seed product computation |
 
-In the paper, all attributions target the interaction (i) branch under true TF and TSS sequence pairings. Within each training seed, we first average the i outputs of the four eligible models for each held-out TF–gene pair, yielding three downstream attribution quantities across Figs. 4 and 5:
+In the paper, all attributions target the interaction (`i`) branch under true TF and TSS sequence pairings. Within each training seed, we first average the `i` outputs of the four eligible models for each held-out TF–gene pair, yielding three downstream attribution quantities across Figs. 4 and 5:
 
 1. Cross-seed attribution products (Figs. 4a, 4b, 4d, and 5): At each sequence position of a TF–gene pair, we compute the mean over all 4,950 pairwise products of signed observed-letter attributions across distinct training seeds (0–99). Negative and zero values are kept intact, and this cross-seed reduction is always computed before averaging across partner sequences.
 2. Simplex-corrected DNA gradients (Fig. 4c): Signed, simplex-corrected gradients across A, C, G, and T, averaged over seeds 0–99. TF-MoDISco takes these four attribution channels together with the one-hot DNA sequence from the 20-kb window centered on each selected TSS.
-3. Stratified annotation AUROCs (Fig. 5b): Within each TF and gene test fold, target genes are ranked by the absolute value of their signed mean i prediction across seeds 0–99, and AUROCs based on the cross-seed attribution products are reported by quintile across five protein annotations.
+3. Stratified annotation AUROCs (Fig. 5b): Within each TF and gene test fold, target genes are ranked by the absolute value of their signed mean `i` prediction across seeds 0–99, and AUROCs based on the cross-seed attribution products are reported by quintile across five protein annotations.
 
 ### Hardware & Environment Notes for Attribution
 
