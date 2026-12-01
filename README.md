@@ -1,6 +1,5 @@
 # TF-RISE
 
-Our preprint
 [*Paired protein and regulatory DNA sequences predict TF perturbation responses shared across cellular contexts*](https://www.biorxiv.org/content/10.64898/2026.11.29.770097v1).
 
 TF-RISE predicts the shared transcriptional response to CRISPRi perturbation directly from a transcription factor's protein sequence and the regulatory DNA surrounding each target gene's transcription start site (TSS). After Mixscale filtering across seven cellular contexts, our dataset retains 510 TFs with at least 11 perturbed cells per context. For each TF and each of the 6,531 target genes, we define the shared response as the equal-weight mean of `log2(perturbation CPM + 1) - log2(control CPM + 1)` across all seven contexts.
